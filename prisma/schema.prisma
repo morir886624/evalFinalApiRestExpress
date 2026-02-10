@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Modèle : User
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Sera haché avec bcrypt
+  name      String
+  role      String   @default("USER") 
+  
+  playlists Playlist[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Modèle : Artist
+model Artist {
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  bio      String?
+  photoUrl String? 
+  
+  albums   Album[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Modèle : Album 
+model Album {
+  id          Int     @id @default(autoincrement())
+  title       String
+  description String?
+  releaseDate DateTime
+  coverUrl    String? 
+  
+  artistId    Int
+  artist      Artist  @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  playlists   PlaylistAlbum[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Modèle : Playlist 
+model Playlist {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  userId      Int
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  albums      PlaylistAlbum[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Modèle : Playlist et Album (N:N)
+model PlaylistAlbum {
+  playlistId Int
+  albumId    Int
+  
+  playlist   Playlist @relation(fields: [playlistId], references: [id])
+  album      Album    @relation(fields: [albumId], references: [id])
+  
+  @@id([playlistId, albumId])
+}

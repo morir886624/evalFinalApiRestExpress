@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: eval-express
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: eval
+    ports:
+      - "5400:5432"
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8085:8080"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
